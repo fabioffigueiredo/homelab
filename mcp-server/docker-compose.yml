@@ -1,0 +1,49 @@
+# ============================================================
+# VPS MCP SERVER — Servidor MCP para acesso do Claude à VPS
+# ============================================================
+# Acesso Claude Code : http://SEU_IP:7777/mcp
+# Rota via Traefik   : https://mcp.seudominio.com.br/mcp
+# ============================================================
+
+services:
+
+  vps-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vps-mcp
+    restart: unless-stopped
+    environment:
+      # OBRIGATÓRIO: Defina uma chave secreta forte no .env!
+      - MCP_API_KEY=${MCP_API_KEY:-TROQUE_ESTA_CHAVE_AGORA}
+      - MCP_PORT=7777
+      - HOMELAB_DIR=/opt/homelab
+      - TZ=America/Sao_Paulo
+    ports:
+      - "7777:7777"   # Acesso direto pelo IP (sem SSL)
+    volumes:
+      # Acesso ao Docker daemon (necessário para gerenciar containers)
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Acesso aos arquivos do homelab (para deploy)
+      - /opt/homelab:/opt/homelab:rw
+      # Logs persistentes
+      - mcp-logs:/var/log
+    # Necessário para psutil acessar métricas do host
+    pid: host
+    cap_add:
+      - SYS_PTRACE
+    networks:
+      - homelab-network
+    labels:
+      - "traefik.enable=true"
+      # Quando tiver domínio:
+      - "traefik.http.routers.mcp.rule=Host(`mcp.${DOMAIN:-localhost}`)"
+      - "traefik.http.routers.mcp.entrypoints=web"
+      - "traefik.http.services.mcp.loadbalancer.server.port=7777"
+
+networks:
+  homelab-network:
+    external: true
+
+volumes:
+  mcp-logs:

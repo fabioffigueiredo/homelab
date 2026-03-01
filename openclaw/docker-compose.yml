@@ -1,0 +1,37 @@
+# ============================================================
+# OPENCLAW — AVISO IMPORTANTE
+# ============================================================
+# ⚠️  O OpenClaw NÃO deve ser instalado via Docker na VPS.
+#
+# A documentação oficial recomenda instalação NATIVA (npm):
+#   https://docs.openclaw.ai/platforms/linux
+#
+# Motivo: o Docker causa problemas de compatibilidade com
+# Telegram e WhatsApp no ambiente VPS.
+#
+# ✅ USE OS SCRIPTS DE INSTALAÇÃO NATIVA:
+#   - install-openclaw.sh   → Instala Node 22 + openclaw + systemd
+#   - tunnel-openclaw.sh    → SSH tunnel (Linux/macOS)
+#   - tunnel-openclaw.ps1   → SSH tunnel (Windows)
+#   - GUIA-OPENCLAW.md      → Guia completo passo a passo
+# ============================================================
+#
+# RESUMO DA INSTALAÇÃO CORRETA:
+#
+# 1. Na VPS (como root/sudo):
+#    sudo bash install-openclaw.sh
+#
+# 2. Configure o OpenClaw (como usuário deploy):
+#    openclaw onboard --install-daemon
+#
+# 3. Ative o daemon:
+#    sudo systemctl enable --now openclaw
+#
+# 4. No seu PC local, abra o tunnel SSH:
+#    bash tunnel-openclaw.sh         (Linux/macOS)
+#    .\tunnel-openclaw.ps1           (Windows)
+#
+# 5. Acesse pelo browser:
+#    http://127.0.0.1:18789
+#
+# ============================================================

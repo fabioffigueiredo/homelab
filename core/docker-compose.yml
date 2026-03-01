@@ -1,0 +1,77 @@
+# ============================================================
+# CORE — Traefik (Proxy Reverso) + Portainer (Gestão)
+# ============================================================
+# Traefik Dashboard : http://SEU_IP:8080
+# Portainer         : http://SEU_IP:9000  |  https://SEU_IP:9443
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # TRAEFIK — Roteador / Proxy Reverso
+  # Quando tiver domínio, gerencia SSL automático via Let's Encrypt
+  # ----------------------------------------------------------
+  traefik:
+    image: traefik:v3.0
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      # --- Providers ---
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=homelab-network"
+      # --- Entrypoints ---
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      # --- Dashboard ---
+      - "--api.dashboard=true"
+      - "--api.insecure=true"   # Remover quando tiver domínio + SSL
+      # --- Logs ---
+      - "--log.level=INFO"
+      - "--accesslog=true"
+      # --- Let's Encrypt (ativar quando tiver domínio) ---
+      # - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
+      # - "--certificatesresolvers.letsencrypt.acme.email=${ADMIN_EMAIL}"
+      # - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"       # Dashboard Traefik
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "traefik-letsencrypt:/letsencrypt"
+    networks:
+      - homelab-network
+    labels:
+      - "traefik.enable=true"
+
+  # ----------------------------------------------------------
+  # PORTAINER — Interface de Gestão de Containers
+  # Acesse: http://SEU_IP:9000
+  # ----------------------------------------------------------
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9443:9443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "portainer-data:/data"
+    networks:
+      - homelab-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.portainer.rule=Host(`portainer.${DOMAIN:-localhost}`)"
+      - "traefik.http.routers.portainer.entrypoints=web"
+      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+
+networks:
+  homelab-network:
+    name: homelab-network
+    driver: bridge
+
+volumes:
+  traefik-letsencrypt:
+  portainer-data:

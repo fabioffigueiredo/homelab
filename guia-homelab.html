@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏠 VPS HomeLab — Guia de Configuração</title>
+<style>
+  :root {
+    --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
+    --border: #30363d; --text: #e6edf3; --text2: #8b949e;
+    --blue: #58a6ff; --green: #3fb950; --yellow: #d29922;
+    --red: #f85149; --purple: #bc8cff; --orange: #ffa657;
+    --teal: #39d353;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  header { background: linear-gradient(135deg, #1a1f35 0%, #0d1117 100%);
+           border-bottom: 1px solid var(--border); padding: 24px 32px;
+           display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 1.6rem; font-weight: 700; }
+  header p  { color: var(--text2); font-size: 0.9rem; margin-top: 4px; }
+  .badge { background: var(--bg3); border: 1px solid var(--border);
+           padding: 4px 10px; border-radius: 20px; font-size: 0.75rem;
+           color: var(--blue); display: inline-block; margin-top: 8px; }
+
+  nav { background: var(--bg2); border-bottom: 1px solid var(--border);
+        padding: 0 32px; display: flex; gap: 0; overflow-x: auto; }
+  nav button { background: none; border: none; color: var(--text2);
+               padding: 14px 20px; cursor: pointer; font-size: 0.875rem;
+               border-bottom: 2px solid transparent; white-space: nowrap;
+               transition: all .2s; }
+  nav button:hover  { color: var(--text); background: var(--bg3); }
+  nav button.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  .tab-content { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  h2 { font-size: 1.4rem; margin-bottom: 8px; color: var(--text); }
+  h3 { font-size: 1.1rem; margin: 24px 0 12px; color: var(--blue); }
+  p  { color: var(--text2); margin-bottom: 12px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+  @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg2); border: 1px solid var(--border);
+          border-radius: 12px; padding: 20px; }
+  .card h4 { font-size: 1rem; margin-bottom: 8px; }
+  .card p  { font-size: 0.85rem; }
+  .card .icon { font-size: 2rem; margin-bottom: 12px; display: block; }
+  .card.green  { border-color: var(--green); }
+  .card.blue   { border-color: var(--blue); }
+  .card.purple { border-color: var(--purple); }
+  .card.orange { border-color: var(--orange); }
+  .card.yellow { border-color: var(--yellow); }
+  .card.teal   { border-color: var(--teal); }
+
+  .step { background: var(--bg2); border: 1px solid var(--border);
+          border-radius: 12px; padding: 20px 24px; margin-bottom: 16px;
+          display: flex; gap: 20px; align-items: flex-start; }
+  .step-num { background: var(--blue); color: #000; font-weight: 700;
+              width: 32px; height: 32px; border-radius: 50%; display: flex;
+              align-items: center; justify-content: center; flex-shrink: 0;
+              font-size: 0.9rem; }
+  .step-num.done { background: var(--green); }
+  .step-content { flex: 1; }
+  .step-content h4 { margin-bottom: 6px; font-size: 1rem; }
+
+  pre { background: #010409; border: 1px solid var(--border); border-radius: 8px;
+        padding: 16px; overflow-x: auto; font-size: 0.82rem; line-height: 1.7;
+        margin: 12px 0; position: relative; }
+  code { font-family: 'Courier New', Consolas, monospace; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg3);
+              border: 1px solid var(--border); color: var(--text2); padding: 4px 10px;
+              border-radius: 6px; cursor: pointer; font-size: 0.75rem; }
+  .copy-btn:hover { background: var(--blue); color: #000; }
+
+  .port-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .port-table th { background: var(--bg3); padding: 10px 16px; text-align: left;
+                   font-size: 0.8rem; color: var(--text2); text-transform: uppercase; }
+  .port-table td { padding: 10px 16px; border-top: 1px solid var(--border);
+                   font-size: 0.875rem; }
+  .port-table tr:hover td { background: var(--bg3); }
+  .port { background: var(--bg3); border: 1px solid var(--border);
+          padding: 2px 8px; border-radius: 4px; font-family: monospace;
+          font-size: 0.8rem; color: var(--orange); }
+
+  .alert { border-radius: 8px; padding: 12px 16px; margin: 16px 0;
+           display: flex; gap: 10px; align-items: flex-start; font-size: 0.875rem; }
+  .alert.warn  { background: rgba(210,153,34,.1); border: 1px solid rgba(210,153,34,.3); color: var(--yellow); }
+  .alert.info  { background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.3); color: var(--blue); }
+  .alert.success { background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.3); color: var(--green); }
+
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px;
+         font-size: 0.75rem; font-weight: 600; }
+  .tag.green  { background: rgba(63,185,80,.15); color: var(--green); }
+  .tag.blue   { background: rgba(88,166,255,.15); color: var(--blue); }
+  .tag.orange { background: rgba(255,166,87,.15); color: var(--orange); }
+  .tag.red    { background: rgba(248,81,73,.15);  color: var(--red); }
+
+  .checklist { list-style: none; }
+  .checklist li { padding: 8px 0; border-bottom: 1px solid var(--border);
+                  display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+  .checklist li:before { content: '○'; color: var(--text2); font-size: 1rem; }
+  .checklist li.done:before { content: '✓'; color: var(--green); }
+
+  .arch { background: #010409; border: 1px solid var(--border);
+          border-radius: 12px; padding: 24px; font-family: monospace;
+          font-size: 0.8rem; line-height: 2; color: var(--text2); }
+  .arch .highlight { color: var(--blue); font-weight: bold; }
+  .arch .arrow { color: var(--green); }
+
+  footer { text-align: center; padding: 32px; color: var(--text2);
+           font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:3rem">🏠</div>
+  <div>
+    <h1>VPS HomeLab — Guia de Configuração</h1>
+    <p>Contabo VPS · Ubuntu 24.04 LTS · Docker · Fabio BB Asset</p>
+    <span class="badge">🔄 Atualizado em: Março 2026</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('visao-geral')">📋 Visão Geral</button>
+  <button onclick="showTab('fase1')">⚙️ Fase 1 — Core</button>
+  <button onclick="showTab('fase2')">📊 Fase 2 — Monitoria</button>
+  <button onclick="showTab('fase3')">☁️ Fase 3 — Nextcloud</button>
+  <button onclick="showTab('fase4')">🤖 Fase 4 — MLOps</button>
+  <button onclick="showTab('scripts')">🔧 Scripts</button>
+  <button onclick="showTab('dominio')">🌐 Domínio & SSL</button>
+</nav>
+
+<!-- ======================================================= -->
+<!-- ABA: VISÃO GERAL -->
+<!-- ======================================================= -->
+<div id="visao-geral" class="tab-content active">
+  <h2>🗺️ Visão Geral do HomeLab</h2>
+  <p>Seu VPS vai funcionar como um homelab completo — com monitoramento, nuvem pessoal, e laboratório de ML. Tudo organizado em containers Docker independentes, fáceis de ligar, desligar e expandir.</p>
+
+  <div class="alert info">
+    ℹ️ <strong>Sem domínio?</strong> Sem problema! Tudo funciona pelo IP da VPS. Quando você tiver um domínio, basta descomentar algumas linhas e o Traefik cuida do SSL automaticamente.
+  </div>
+
+  <h3>🏗️ Arquitetura do Lab</h3>
+  <div class="arch">
+    <span style="color:var(--text2)">Internet / Você</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">↓</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">[ Traefik — Proxy Reverso + SSL ]</span>  <span style="color:var(--text2)">:80 / :443</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓</span><br>
+    <span class="highlight"> [Portainer]</span>&nbsp;<span class="highlight">[Grafana]</span>&nbsp;<span class="highlight">[Nextcloud]</span>&nbsp;<span class="highlight">[MLflow]</span>&nbsp;<span class="highlight">[Jupyter]</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">↓</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">↓</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text2)">[Prometheus + Exporters]</span>&nbsp;&nbsp;&nbsp;<span style="color:var(--text2)">[PostgreSQL + Redis]</span><br>
+    <br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--purple)">──── homelab-network (Docker Bridge) ────</span>
+  </div>
+
+  <h3>📦 Serviços Incluídos</h3>
+  <div class="grid-3">
+    <div class="card green">
+      <span class="icon">🚦</span>
+      <h4>Traefik</h4>
+      <p>Proxy reverso. Roteia tráfego e gerencia SSL automático quando você tiver domínio.</p>
+      <span class="tag blue">Porta 80 / 443</span>
+    </div>
+    <div class="card blue">
+      <span class="icon">🐳</span>
+      <h4>Portainer</h4>
+      <p>Interface visual para gerenciar todos os containers. Seu "painel de controle" da VPS.</p>
+      <span class="tag blue">Porta 9000</span>
+    </div>
+    <div class="card orange">
+      <span class="icon">📊</span>
+      <h4>Grafana + Prometheus</h4>
+      <p>Dashboard de monitoramento com métricas de CPU, RAM, disco e containers em tempo real.</p>
+      <span class="tag orange">Porta 3000</span>
+    </div>
+    <div class="card teal">
+      <span class="icon">☁️</span>
+      <h4>Nextcloud</h4>
+      <p>Sua nuvem pessoal. Google Drive + Google Docs na sua própria infraestrutura.</p>
+      <span class="tag blue">Porta 8083</span>
+    </div>
+    <div class="card purple">
+      <span class="icon">🔬</span>
+      <h4>MLflow</h4>
+      <p>Tracking de experimentos de ML. Registra modelos, parâmetros e métricas.</p>
+      <span class="tag blue">Porta 5000</span>
+    </div>
+    <div class="card yellow">
+      <span class="icon">📓</span>
+      <h4>JupyterLab</h4>
+      <p>Ambiente de notebooks com Python, R e Julia. Stack completa de Ciência de Dados.</p>
+      <span class="tag blue">Porta 8888</span>
+    </div>
+  </div>
+
+  <h3>🗺️ Mapa de Portas</h3>
+  <table class="port-table">
+    <thead><tr><th>Serviço</th><th>Porta</th><th>URL de Acesso</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>🚦 Traefik Dashboard</td><td><span class="port">8080</span></td><td>http://SEU_IP:8080</td><td><span class="tag green">Core</span></td></tr>
+      <tr><td>🐳 Portainer</td><td><span class="port">9000</span></td><td>http://SEU_IP:9000</td><td><span class="tag green">Core</span></td></tr>
+      <tr><td>📊 Grafana</td><td><span class="port">3000</span></td><td>http://SEU_IP:3000</td><td><span class="tag orange">Monitor</span></td></tr>
+      <tr><td>📈 Prometheus</td><td><span class="port">9090</span></td><td>http://SEU_IP:9090</td><td><span class="tag orange">Monitor</span></td></tr>
+      <tr><td>🔍 cAdvisor</td><td><span class="port">8082</span></td><td>http://SEU_IP:8082</td><td><span class="tag orange">Monitor</span></td></tr>
+      <tr><td>☁️ Nextcloud</td><td><span class="port">8083</span></td><td>http://SEU_IP:8083</td><td><span class="tag blue">Nuvem</span></td></tr>
+      <tr><td>🔬 MLflow</td><td><span class="port">5000</span></td><td>http://SEU_IP:5000</td><td><span class="tag blue">MLOps</span></td></tr>
+      <tr><td>📓 JupyterLab</td><td><span class="port">8888</span></td><td>http://SEU_IP:8888</td><td><span class="tag blue">MLOps</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>📁 Estrutura de Arquivos</h3>
+  <pre><code>vps-homelab/
+├── .env.example          ← Template de variáveis (copie para .env)
+├── core/
+│   └── docker-compose.yml  ← Traefik + Portainer
+├── monitoring/
+│   ├── docker-compose.yml  ← Grafana + Prometheus + Exporters
+│   ├── prometheus.yml      ← Configuração do Prometheus
+│   └── grafana/            ← Provisionamento automático do Grafana
+├── nextcloud/
+│   └── docker-compose.yml  ← Nextcloud + MariaDB + Redis
+├── mlops/
+│   └── docker-compose.yml  ← MLflow + JupyterLab + PostgreSQL
+└── scripts/
+    ├── setup.sh            ← Setup inicial da VPS (rodar 1x como root)
+    ├── start-all.sh        ← Inicia todos os serviços
+    ├── stop-all.sh         ← Para todos os serviços
+    ├── backup.sh           ← Backup automático (cron diário)
+    ├── health-check.sh     ← Verificação de saúde (cron a cada 5min)
+    └── add-service.sh      ← Adicionar novo serviço ao lab</code></pre>
+</div>
+
+<!-- ======================================================= -->
+<!-- ABA: FASE 1 — CORE -->
+<!-- ======================================================= -->
+<div id="fase1" class="tab-content">
+  <h2>⚙️ Fase 1 — Core: Traefik + Portainer</h2>
+  <p>Esta é a base do seu homelab. O Traefik é o portão de entrada (proxy reverso) e o Portainer é o painel visual para gerenciar containers.</p>
+
+  <div class="alert warn">
+    ⚠️ <strong>Faça isso PRIMEIRO!</strong> O Core cria a rede <code>homelab-network</code> que todos os outros serviços usam. Sempre suba o Core antes de qualquer outra coisa.
+  </div>
+
+  <h3>📋 Passo a Passo</h3>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h4>Envie os arquivos para sua VPS</h4>
+      <p>Na sua máquina local, envie a pasta do projeto para a VPS:</p>
+      <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Na sua máquina local:
+scp -r vps-homelab/ root@SEU_IP:/opt/homelab
+
+# Ou via Git (recomendado):
+ssh root@SEU_IP
+git clone https://github.com/SEU_USUARIO/homelab.git /opt/homelab</code></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h4>Execute o script de setup inicial (1x)</h4>
+      <p>Configura UFW, Fail2Ban, swap, e dependências. Execute como root:</p>
+      <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>ssh root@SEU_IP
+cd /opt/homelab
+bash scripts/setup.sh</code></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h4>Configure suas senhas no .env</h4>
+      <p>Copie o template e preencha com suas senhas:</p>
+      <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>cd /opt/homelab
+cp .env.example .env
+nano .env  # Preencha VPS_IP, senhas, etc.</code></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <h4>Inicie o Core (Traefik + Portainer)</h4>
+      <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>cd /opt/homelab
+docker compose -f core/docker-compose.yml up -d
+
+# Verifique se subiu:
+docker ps</code></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-content">
+      <h4>Acesse o Portainer e configure a senha</h4>
+      <p>Abra no navegador: <strong>http://SEU_IP:9000</strong></p>
+      <p>Na primeira vez, o Portainer pede para criar uma senha de administrador. Faça isso imediatamente — ele expira em 5 minutos!</p>
+    </div>
+  </div>
+
+  <div class="alert success">
+    ✅ <strong>Core funcionando?</strong> Você deve ver containers rodando em http://SEU_IP:9000 e o dashboard do Traefik em http://SEU_IP:8080
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ABA: FASE 2 — MONITORAMENTO -->
+<!-- ======================================================= -->
+<div id="fase2" class="tab-content">
+  <h2>📊 Fase 2 — Monitoramento: Grafana + Prometheus</h2>
+  <p>Aqui você tem visibilidade total do que acontece na sua VPS em tempo real: CPU, memória, disco, rede e status de cada container.</p>
+
+  <div class="grid-2">
+    <div class="card orange">
+      <span class="icon">📈</span>
+      <h4>Prometheus</h4>
+      <p>Coleta e armazena métricas de todos os serviços. Funciona como o "banco de dados" das métricas. Acesse: <strong>http://SEU_IP:9090</strong></p>
+    </div>
+    <div class="card orange">
+      <span class="icon">📊</span>
+      <h4>Grafana</h4>
+      <p>Dashboard visual bonito para ver as métricas coletadas pelo Prometheus. Acesse: <strong>http://SEU_IP:3000</strong></p>
+    </div>
+    <div class="card">
+      <span class="icon">🖥️</span>
+      <h4>Node Exporter</h4>
+      <p>Coleta métricas do Linux: CPU, RAM, disco, rede. Roda como processo privilegiado no host.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🐳</span>
+      <h4>cAdvisor</h4>
+      <p>Métricas específicas de cada container Docker: uso de CPU/memória por container.</p>
+    </div>
+  </div>
+
+  <h3>🚀 Subindo o Stack de Monitoramento</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>cd /opt/homelab
+docker compose -f monitoring/docker-compose.yml up -d
+
+# Verificar logs
+docker compose -f monitoring/docker-compose.yml logs -f</code></pre>
+
+  <h3>📋 Configurando Grafana (primeira vez)</h3>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h4>Acesse o Grafana</h4>
+      <p>Abra: <strong>http://SEU_IP:3000</strong> — Login: <code>admin</code> / senha do .env</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h4>O datasource Prometheus já está configurado!</h4>
+      <p>O arquivo <code>monitoring/grafana/provisioning/datasources/prometheus.yml</code> configura automaticamente.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h4>Importe Dashboards prontos</h4>
+      <p>No Grafana: <strong>Dashboards → Import</strong> e use estes IDs (prontos para uso):</p>
+      <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Dashboards gratuitos para importar (ID do Grafana.com):
+1860   → Node Exporter Full (servidor Linux — CPU, RAM, Disco, Rede)
+193    → Docker Containers (métricas dos containers)
+11074  → Node Exporter for Prometheus Dashboard (resumo visual)
+15120  → Traefik 2 - Services (monitoramento do proxy)</code></pre>
+    </div>
+  </div>
+
+  <div class="alert info">
+    💡 <strong>Dica:</strong> Depois de importar o Dashboard ID 1860, você terá um painel completo do servidor. É o mais importante de todos!
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ABA: FASE 3 — NEXTCLOUD -->
+<!-- ======================================================= -->
+<div id="fase3" class="tab-content">
+  <h2>☁️ Fase 3 — Nextcloud: Sua Nuvem Pessoal</h2>
+  <p>O Nextcloud é o seu Google Drive particular. Armazena arquivos, fotos, documentos — tudo na sua VPS, sem depender de terceiros.</p>
+
+  <div class="alert warn">
+    ⚠️ <strong>Antes de subir:</strong> Configure <code>NEXTCLOUD_DB_ROOT_PASS</code>, <code>NEXTCLOUD_DB_PASS</code>, <code>NEXTCLOUD_ADMIN_PASS</code> no arquivo <code>.env</code>. Use senhas diferentes e fortes!
+  </div>
+
+  <h3>🚀 Subindo o Nextcloud</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>cd /opt/homelab
+
+# Sobe o banco, redis e nextcloud
+docker compose -f nextcloud/docker-compose.yml up -d
+
+# Aguarda inicialização (pode demorar 1-2 min na primeira vez)
+docker compose -f nextcloud/docker-compose.yml logs -f nextcloud</code></pre>
+
+  <h3>✅ Acessando o Nextcloud</h3>
+  <p>Abra: <strong>http://SEU_IP:8083</strong></p>
+  <p>Na primeira vez, o Nextcloud instala o banco automaticamente. Aguarde o spinner terminar!</p>
+
+  <h3>📱 Apps recomendados (instale no Nextcloud)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>📅 Nextcloud Calendar</h4>
+      <p>Calendário integrado com sincronização CalDAV para celular.</p>
+    </div>
+    <div class="card">
+      <h4>📒 Nextcloud Notes</h4>
+      <p>Bloco de notas em Markdown sincronizado com o app mobile.</p>
+    </div>
+    <div class="card">
+      <h4>🔒 Nextcloud Passwords</h4>
+      <p>Gerenciador de senhas integrado. Alternativa ao Bitwarden.</p>
+    </div>
+    <div class="card">
+      <h4>📂 External Storages</h4>
+      <p>Conecte storages externos (S3, FTP, SMB) ao seu Nextcloud.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ABA: FASE 4 — MLOPS -->
+<!-- ======================================================= -->
+<div id="fase4" class="tab-content">
+  <h2>🤖 Fase 4 — Laboratório MLOps</h2>
+  <p>Ambiente completo para experimentos de Machine Learning: JupyterLab para desenvolver modelos e MLflow para registrar experimentos.</p>
+
+  <div class="grid-2">
+    <div class="card purple">
+      <span class="icon">🔬</span>
+      <h4>MLflow</h4>
+      <p>Tracking de experimentos. Salva parâmetros, métricas, artefatos e versões de modelos. Integrado com PostgreSQL para persistência.</p>
+      <br>
+      <strong>Acesse:</strong> http://SEU_IP:5000
+    </div>
+    <div class="card yellow">
+      <span class="icon">📓</span>
+      <h4>JupyterLab</h4>
+      <p>Notebooks interativos com stack completa: Python, Pandas, NumPy, Scikit-learn, TensorFlow, PyTorch e muito mais.</p>
+      <br>
+      <strong>Acesse:</strong> http://SEU_IP:8888
+    </div>
+  </div>
+
+  <h3>🚀 Subindo o Lab MLOps</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>cd /opt/homelab
+docker compose -f mlops/docker-compose.yml up -d
+
+# Ver logs do Jupyter (pega o token de acesso)
+docker logs jupyter 2>&1 | grep token</code></pre>
+
+  <h3>🔗 Conectando MLflow ao Jupyter</h3>
+  <p>No seu notebook Jupyter, use este código para conectar ao MLflow:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>import mlflow
+
+# Configura o MLflow para salvar experimentos no servidor
+mlflow.set_tracking_uri("http://mlflow:5000")
+mlflow.set_experiment("meu-experimento-bb-asset")
+
+# Agora é só usar normalmente!
+with mlflow.start_run():
+    mlflow.log_param("alpha", 0.5)
+    mlflow.log_metric("accuracy", 0.95)
+    mlflow.log_artifact("modelo.pkl")</code></pre>
+
+  <h3>📦 Instalando pacotes extras no Jupyter</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># No terminal do Jupyter ou num notebook:
+pip install mlflow xgboost lightgbm shap optuna
+
+# Para modelos financeiros (útil para BB Asset!):
+pip install yfinance quantlib statsmodels arch</code></pre>
+
+  <div class="alert info">
+    💡 <strong>Dica para a pós-graduação:</strong> O JupyterLab inclui extensão Git integrada. Você pode versionar seus notebooks diretamente no browser!
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ABA: SCRIPTS -->
+<!-- ======================================================= -->
+<div id="scripts" class="tab-content">
+  <h2>🔧 Scripts de Gestão</h2>
+  <p>Scripts pré-configurados para gerenciar o lab no dia a dia.</p>
+
+  <div class="alert warn">
+    ⚠️ <strong>Primeiro uso:</strong> Dê permissão de execução em todos os scripts: <code>chmod +x /opt/homelab/scripts/*.sh</code>
+  </div>
+
+  <h3>🚀 start-all.sh — Inicia tudo</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Inicia todos os serviços na ordem correta
+bash /opt/homelab/scripts/start-all.sh
+
+# Inicia apenas um grupo específico
+bash /opt/homelab/scripts/start-all.sh --only=monitoring</code></pre>
+
+  <h3>🛑 stop-all.sh — Para tudo</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code>bash /opt/homelab/scripts/stop-all.sh</code></pre>
+
+  <h3>💾 backup.sh — Backup dos dados</h3>
+  <p>Faz backup de todos os bancos de dados e volumes importantes. Configure para rodar automaticamente às 2h da manhã:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Rodar backup manualmente
+bash /opt/homelab/scripts/backup.sh
+
+# Configurar backup automático às 2h (via crontab)
+crontab -e
+# Adicione a linha abaixo:
+0 2 * * * /opt/homelab/scripts/backup.sh >> /var/log/homelab-backup.log 2>&1</code></pre>
+
+  <h3>❤️ health-check.sh — Saúde dos serviços</h3>
+  <p>Verifica se todos os serviços estão respondendo e alerta via Telegram se algo parar:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Rodar verificação manualmente
+bash /opt/homelab/scripts/health-check.sh
+
+# Configurar para rodar a cada 5 minutos
+crontab -e
+# Adicione:
+*/5 * * * * /opt/homelab/scripts/health-check.sh</code></pre>
+
+  <h3>➕ add-service.sh — Adicionar novo serviço</h3>
+  <p>Cria a estrutura padrão para adicionar qualquer serviço novo ao lab:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Cria template para novo serviço
+bash /opt/homelab/scripts/add-service.sh meu-novo-app
+
+# O script cria automaticamente:
+# /opt/homelab/meu-novo-app/docker-compose.yml (já com Traefik configurado)
+# Basta editar a imagem e portas!</code></pre>
+
+  <h3>🔔 Configurando Alertas Telegram</h3>
+  <p>Para receber alertas no celular quando algo parar:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># 1. Crie um bot no Telegram: fale com @BotFather
+#    /newbot → anote o TOKEN
+
+# 2. Descubra seu Chat ID: fale com @userinfobot
+#    Anote o ID numérico
+
+# 3. Preencha no .env:
+TELEGRAM_TOKEN=123456789:ABCdefGHI...
+TELEGRAM_CHAT_ID=-100123456789</code></pre>
+
+  <h3>📋 Aliases Úteis (configure no .bashrc)</h3>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Status de todos os containers
+alias lab-status='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
+
+# Ver logs de um serviço
+alias lab-logs='docker compose logs -f'
+
+# Espaço em disco usado pelo Docker
+alias lab-disk='docker system df -v'
+
+# Limpar imagens/containers não usados
+alias lab-clean='docker system prune -f'
+
+# IP público da VPS
+alias lab-ip='curl -s ifconfig.me && echo ""'</code></pre>
+</div>
+
+<!-- ======================================================= -->
+<!-- ABA: DOMÍNIO & SSL -->
+<!-- ======================================================= -->
+<div id="dominio" class="tab-content">
+  <h2>🌐 Configurando Domínio & SSL</h2>
+  <p>Quando você tiver um domínio, ativar HTTPS automático é simples — são só algumas linhas para descomentar.</p>
+
+  <h3>🛒 Passo 1: Comprando um Domínio</h3>
+  <p>Recomendo registrar em um desses serviços:</p>
+  <div class="grid-3">
+    <div class="card green"><h4>Registro.br</h4><p>Para domínios .com.br — mais barato e suporte em PT-BR.</p></div>
+    <div class="card blue"><h4>Cloudflare</h4><p>Preço de custo + DNS gratuito + proteção DDoS. O melhor custo-benefício.</p></div>
+    <div class="card"><h4>Namecheap</h4><p>Boa opção para .com internacional. Interface simples.</p></div>
+  </div>
+
+  <h3>🔧 Passo 2: Apontando o DNS para sua VPS</h3>
+  <p>No painel do seu registrador de domínio, crie estes registros:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Tipo A — Aponta o domínio principal para o IP da VPS
+@       A       SEU_IP_CONTABO
+
+# Subdomínios (crie um para cada serviço)
+portainer   A   SEU_IP_CONTABO
+grafana     A   SEU_IP_CONTABO
+nextcloud   A   SEU_IP_CONTABO
+mlflow      A   SEU_IP_CONTABO
+jupyter     A   SEU_IP_CONTABO
+
+# Ou use wildcard (mais fácil — cobre todos os subdomínios):
+*           A   SEU_IP_CONTABO</code></pre>
+
+  <h3>⚡ Passo 3: Ativando SSL no Traefik</h3>
+  <p>Edite <code>core/docker-compose.yml</code> e faça estas alterações:</p>
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Em core/docker-compose.yml, troque os comandos do Traefik:
+
+command:
+  - "--providers.docker=true"
+  - "--providers.docker.exposedbydefault=false"
+  - "--entrypoints.web.address=:80"
+  - "--entrypoints.websecure.address=:443"
+  # ATIVE o redirecionamento HTTP → HTTPS:
+  - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
+  - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+  # ATIVE o Let's Encrypt (substitua seu email):
+  - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
+  - "--certificatesresolvers.letsencrypt.acme.email=SEU@EMAIL.COM"
+  - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+  # REMOVA a linha: --api.insecure=true</code></pre>
+
+  <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Atualize o .env com seu domínio:
+DOMAIN=meudominio.com.br
+
+# Reinicie o Core:
+docker compose -f core/docker-compose.yml down
+docker compose -f core/docker-compose.yml up -d</code></pre>
+
+  <div class="alert success">
+    ✅ Pronto! O Traefik vai buscar o certificado SSL automaticamente. Em 2-3 minutos, seus serviços estarão em <strong>https://portainer.meudominio.com.br</strong>, <strong>https://grafana.meudominio.com.br</strong>, etc.
+  </div>
+</div>
+
+<footer>
+  🏠 VPS HomeLab · Squad DevOps + MLOps · Fabio BB Asset · Contabo Ubuntu 24.04
+  <br>
+  <span style="color:var(--text2)">Gerado com Claude Cowork · Março 2026</span>
+</footer>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyCode(btn) {
+  const pre = btn.parentElement;
+  const code = pre.querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar', 2000);
+  });
+}
+</script>
+</body>
+</html>

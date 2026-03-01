@@ -1,0 +1,86 @@
+# ============================================================
+# .gitignore — VPS HomeLab
+# NUNCA commitar arquivos com segredos!
+# ============================================================
+
+# Variáveis de ambiente e segredos
+.env
+.env.local
+.env.*.local
+*.env
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Backups
+backups/
+*.sql
+*.sql.gz
+*.tar.gz
+*.bak
+
+# Docker volumes locais (dados persistidos)
+volumes/
+data/
+
+# Arquivos temporários
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.so
+.venv/
+venv/
+ENV/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node.js (openclaw)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+
+# Certificados SSL (quando gerados localmente)
+certs/
+*.pem
+*.key
+*.crt
+*.csr
+
+# Grafana dados locais
+grafana/data/
+
+# MLflow artifacts locais
+mlruns/
+mlartifacts/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Arquivos gerados pelo sistema
+.bash_history
